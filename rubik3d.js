@@ -56,7 +56,7 @@ function initRubik3D() {
   dirLight1.position.set(10, 14, 12);
   scene.add(dirLight1);
 
-  var dirLight2 = new THREE.DirectionalLight(0x818cf8, 0.35);
+  var dirLight2 = new THREE.DirectionalLight(0xfdba74, 0.25);
   dirLight2.position.set(-10, -10, -10);
   scene.add(dirLight2);
 
@@ -500,18 +500,18 @@ function loadAndInitRubik3D() {
 
 var rubikLoaded = false;
 function triggerRubikLoad() {
-  if (rubikLoaded || window.innerWidth < 768) return;
+  if (rubikLoaded || window.innerWidth < 960) return;
   rubikLoaded = true;
   loadAndInitRubik3D();
 }
 
-// Cargar al primer movimiento del usuario o cuando el hilo principal esté en reposo (idle) en desktop/tablet
+// Cargar al primer movimiento del usuario o cuando el hilo principal esté en reposo (idle) en desktop
 ['scroll', 'mousemove', 'touchstart', 'pointerdown'].forEach(function (evt) {
   window.addEventListener(evt, triggerRubikLoad, { passive: true, once: true });
 });
 
 window.addEventListener('resize', function () {
-  if (window.innerWidth >= 768 && !rubikLoaded) {
+  if (window.innerWidth >= 960 && !rubikLoaded) {
     triggerRubikLoad();
   }
 }, { passive: true });
