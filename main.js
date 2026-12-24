@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Hugo Alejandro Olguín — Portfolio v2
-   Vanilla JS · Sin dependencias · Accesible y liviano
+   Hugo Alejandro Olguín — Portfolio v2.3
+   Vanilla JS · Deep-links · Live Demos · Command Palette (⌘K)
    ========================================================================== */
 
 (function () {
@@ -9,7 +9,7 @@
   var PROJECTS = {
     scribd: {
       title: 'Scribd Downloader Premium',
-      badges: ['199 ★ GitHub', '27 Forks', 'Open Source'],
+      badges: ['231 ★ GitHub', '27+ Forks', 'Open Source'],
       desc: 'Extensión multiplataforma (Chrome MV3 y Firefox MV2) para respaldar documentos de Scribd en PDF de alta fidelidad directamente desde el navegador, sin servidores externos.',
       features: [
         'Doble motor de extracción: Smart Stitching de imágenes del servidor y fallback por Canvas.',
@@ -22,7 +22,8 @@
         'assets/screenshots/scribd/scribd (2).webp',
         'assets/screenshots/scribd/scribd (3).webp'
       ],
-      liveUrl: '',
+      liveUrl: 'https://github.com/HugoAleOlguin/Scribd-Downloader-Premium/releases/latest',
+      liveLabel: 'Descargar extensión',
       githubUrl: 'https://github.com/HugoAleOlguin/Scribd-Downloader-Premium'
     },
     despensa: {
@@ -41,11 +42,12 @@
         'assets/screenshots/eltato-precios/6.webp'
       ],
       liveUrl: '',
+      liveLabel: '',
       githubUrl: ''
     },
     telegramdrive: {
       title: 'Telegram Drive',
-      badges: ['v1.5.1 Publicada', 'Windows Desktop'],
+      badges: ['v1.777 Publicada', 'Windows Desktop'],
       desc: 'Aplicación de escritorio en Rust y Tauri v2 que convierte los Mensajes Guardados de Telegram en almacenamiento ilimitado, privado y sin suscripciones.',
       features: [
         'Fragmentación en bloques con verificación de integridad SHA-256.',
@@ -58,12 +60,13 @@
         'assets/screenshots/telegramdrive/2.webp',
         'assets/screenshots/telegramdrive/3.webp'
       ],
-      liveUrl: '',
+      liveUrl: 'https://github.com/HugoAleOlguin/Telegram-Drive/releases/latest',
+      liveLabel: 'Descargar v1.777',
       githubUrl: 'https://github.com/HugoAleOlguin/Telegram-Drive'
     },
     dino: {
       title: 'Dino Online 1v1',
-      badges: ['WebRTC P2P', '0ms Input Lag'],
+      badges: ['En vivo', 'WebRTC P2P', '0ms Lag'],
       desc: 'Duelos multijugador competitivos del dinosaurio de Chrome para 1v1 y hasta 4 jugadores vía WebRTC directo sin servidor de juego.',
       features: [
         'Conexión directa Peer-to-Peer con PeerJS / WebRTC.',
@@ -75,7 +78,8 @@
         'assets/screenshots/dino/7.webp',
         'assets/screenshots/dino/8.webp'
       ],
-      liveUrl: '',
+      liveUrl: 'https://dino-1v1.vercel.app',
+      liveLabel: 'Jugar en vivo',
       githubUrl: 'https://github.com/HugoAleOlguin/Dino-Online-1v1'
     },
     whatpiola: {
@@ -94,11 +98,12 @@
         'assets/screenshots/whatpiola/3.webp'
       ],
       liveUrl: '',
+      liveLabel: '',
       githubUrl: ''
     },
     talentia: {
       title: 'TalentIA — Entrevistador IA',
-      badges: ['Hackathon Mendoza 2026', '<24hs'],
+      badges: ['En vivo', 'Hackathon Mendoza 2026', '<24hs'],
       desc: 'Simulador de entrevistas laborales técnicas con LLaMA 3 y reporte descargable, construido y desplegado en menos de 24 horas.',
       features: [
         'Preguntas situacionales adaptadas al perfil del candidato.',
@@ -112,7 +117,8 @@
         'assets/screenshots/talentia/talentia-3.webp'
       ],
       liveUrl: 'https://my-talentia.vercel.app/talentia',
-      githubUrl: ''
+      liveLabel: 'Probar en vivo',
+      githubUrl: 'https://github.com/HugoAleOlguin/TalentIA'
     },
     mano: {
       title: 'Mano Robótica & Visión Computacional',
@@ -129,6 +135,7 @@
         'assets/screenshots/mano/mano (2).webp'
       ],
       liveUrl: '',
+      liveLabel: '',
       githubUrl: 'https://github.com/HugoAleOlguin/Mano_Musical'
     },
     ruleta: {
@@ -147,6 +154,7 @@
         'assets/screenshots/ruleta/ruleta (3).webp'
       ],
       liveUrl: '',
+      liveLabel: '',
       githubUrl: 'https://github.com/HugoAleOlguin/Ruleta-Rusa-Lan'
     },
     clashbot: {
@@ -165,6 +173,7 @@
         'assets/screenshots/pyclash/pyclash (3).webp'
       ],
       liveUrl: '',
+      liveLabel: '',
       githubUrl: 'https://github.com/HugoAleOlguin/py-clash-bot-spanish'
     },
     jueguitos: {
@@ -185,11 +194,29 @@
         'assets/screenshots/jueguitos/jueguitos (5).webp'
       ],
       liveUrl: 'https://hugoaleolguin.github.io/jueguitos-piola/',
+      liveLabel: 'Abrir sitio',
       githubUrl: 'https://github.com/HugoAleOlguin/jueguitos-piola'
     }
   };
 
-  /* ─── 1. Scroll Reveal (single clean IntersectionObserver) ─── */
+  /* Helper: fallback de light-dismiss para navegadores sin closedby="any" */
+  function attachClosedByFallback(dialog) {
+    if ('closedBy' in HTMLDialogElement.prototype) return;
+    var pressedOutside = false;
+    var isOutside = function (e) {
+      var r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    dialog.addEventListener('pointerdown', function (e) { pressedOutside = isOutside(e); });
+    dialog.addEventListener('pointerup', function (e) {
+      if (pressedOutside && isOutside(e)) dialog.close();
+    });
+  }
+
+  var openProjectGlobal = function () {};
+  var copyEmailGlobal = function () {};
+
+  /* ─── 1. Scroll Reveal ─── */
   function initReveal() {
     var els = document.querySelectorAll('.reveal');
     if (!els.length) return;
@@ -257,7 +284,7 @@
     counters.forEach(function (c) { obs.observe(c); });
   }
 
-  /* ─── 4. Modal Nativo <dialog> con Swipe Táctil y Fallback closedby ─── */
+  /* ─── 4. Modal Nativo <dialog> + Deep-links (#proyecto) + Swipe ─── */
   function initModal() {
     var dialog = document.getElementById('project-modal');
     if (!dialog) return;
@@ -265,6 +292,8 @@
     var imgEl = document.getElementById('modal-img');
     var viewportEl = document.getElementById('modal-viewport');
     var counterEl = document.getElementById('modal-counter');
+    var shareBtn = document.getElementById('modal-share');
+    var shareText = document.getElementById('modal-share-text');
     var dotsEl = document.getElementById('modal-dots');
     var prevBtn = document.getElementById('modal-prev');
     var nextBtn = document.getElementById('modal-next');
@@ -274,12 +303,15 @@
     var featuresEl = document.getElementById('modal-features');
     var tagsEl = document.getElementById('modal-tags');
     var liveEl = document.getElementById('modal-live');
+    var liveTextEl = document.getElementById('modal-live-text');
     var githubEl = document.getElementById('modal-github');
     var privateEl = document.getElementById('modal-private');
 
     var slides = [];
     var slideIndex = 0;
     var currentTitle = '';
+    var currentId = '';
+    var shareTimer = null;
 
     function renderSlide(idx) {
       if (!slides.length) return;
@@ -310,15 +342,15 @@
       }
     }
 
-    function openProject(id) {
+    function openProject(id, skipHashUpdate) {
       var data = PROJECTS[id];
       if (!data) return;
 
+      currentId = id;
       currentTitle = data.title;
       slides = data.slides || [];
       slideIndex = 0;
 
-      // Precargar imágenes
       slides.forEach(function (src) {
         var pre = new Image();
         pre.src = src;
@@ -353,41 +385,64 @@
       });
 
       liveEl.style.display = data.liveUrl ? 'inline-flex' : 'none';
-      if (data.liveUrl) liveEl.href = data.liveUrl;
+      if (data.liveUrl) {
+        liveEl.href = data.liveUrl;
+        if (liveTextEl) liveTextEl.textContent = data.liveLabel || 'Probar en vivo';
+      }
 
       githubEl.style.display = data.githubUrl ? 'inline-flex' : 'none';
       if (data.githubUrl) githubEl.href = data.githubUrl;
 
       privateEl.style.display = (!data.liveUrl && !data.githubUrl) ? 'inline-block' : 'none';
 
-      if (typeof dialog.showModal === 'function') {
-        dialog.showModal();
-      } else {
-        dialog.setAttribute('open', '');
+      if (!skipHashUpdate && window.history && history.replaceState) {
+        history.replaceState(null, '', '#' + id);
+      }
+
+      if (!dialog.open) {
+        if (typeof dialog.showModal === 'function') {
+          dialog.showModal();
+        } else {
+          dialog.setAttribute('open', '');
+        }
       }
     }
 
-    // Triggers
+    openProjectGlobal = openProject;
+
     document.querySelectorAll('[data-open-project]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         openProject(btn.getAttribute('data-open-project'));
       });
     });
 
+    if (shareBtn && shareText) {
+      shareBtn.addEventListener('click', function () {
+        if (!currentId) return;
+        var shareUrl = window.location.origin + window.location.pathname + '#' + currentId;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).then(function () {
+            shareText.textContent = '¡Copiado!';
+            shareBtn.classList.add('is-copied');
+            clearTimeout(shareTimer);
+            shareTimer = setTimeout(function () {
+              shareText.textContent = 'Copiar enlace';
+              shareBtn.classList.remove('is-copied');
+            }, 2000);
+          });
+        }
+      });
+    }
+
     prevBtn.addEventListener('click', function () { renderSlide(slideIndex - 1); });
     nextBtn.addEventListener('click', function () { renderSlide(slideIndex + 1); });
+    privateEl.addEventListener('click', function () { dialog.close(); });
 
-    privateEl.addEventListener('click', function () {
-      dialog.close();
-    });
-
-    // Teclas izquierda/derecha dentro del modal
     dialog.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft') renderSlide(slideIndex - 1);
       if (e.key === 'ArrowRight') renderSlide(slideIndex + 1);
     });
 
-    // Swipe táctil en galería
     var touchStartX = 0;
     viewportEl.addEventListener('touchstart', function (e) {
       if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
@@ -401,25 +456,26 @@
       }
     }, { passive: true });
 
-    // Limpiar returnValue al cerrar
     dialog.addEventListener('close', function () {
       dialog.returnValue = '';
+      if (currentId && window.location.hash === '#' + currentId && window.history && history.replaceState) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      currentId = '';
     });
 
-    // Fallback de light-dismiss para navegadores sin closedby="any" (ej. Safari)
-    if (!('closedBy' in HTMLDialogElement.prototype)) {
-      var pressedOutside = false;
-      var isOutside = function (e) {
-        var r = dialog.getBoundingClientRect();
-        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-      };
-      dialog.addEventListener('pointerdown', function (e) {
-        pressedOutside = isOutside(e);
-      });
-      dialog.addEventListener('pointerup', function (e) {
-        if (pressedOutside && isOutside(e)) dialog.close();
-      });
+    attachClosedByFallback(dialog);
+
+    // Abrir directo si la URL trae un hash de proyecto (#dino, #scribd, etc.)
+    function checkHash() {
+      var id = (window.location.hash || '').replace(/^#/, '').trim();
+      if (id && PROJECTS[id]) {
+        openProject(id, true);
+      }
     }
+
+    window.addEventListener('hashchange', checkHash);
+    checkHash();
   }
 
   /* ─── 5. Copiar Email limpio ─── */
@@ -430,7 +486,7 @@
 
     var timeoutId = null;
 
-    btn.addEventListener('click', function () {
+    function triggerCopy() {
       var email = (btn.dataset.user || 'hugod.ies9012') + '@' + (btn.dataset.domain || 'gmail.com');
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -448,7 +504,10 @@
       } else {
         window.location.href = 'mailto:' + email;
       }
-    });
+    }
+
+    copyEmailGlobal = triggerCopy;
+    btn.addEventListener('click', triggerCopy);
   }
 
   /* ─── 6. Spotlight sutil en cards (solo desktop con mouse) ─── */
@@ -465,6 +524,157 @@
     });
   }
 
+  /* ─── 7. Command Palette (⌘K / Ctrl+K) ─── */
+  function initCommandPalette() {
+    var dialog = document.getElementById('cmd-modal');
+    var input = document.getElementById('cmd-input');
+    var list = document.getElementById('cmd-list');
+    var triggerBtn = document.getElementById('btn-open-cmd');
+    if (!dialog || !input || !list) return;
+
+    var commands = [
+      { group: 'Proyectos', title: 'Scribd Downloader Premium', hint: '231 ★ · Open Source', run: function () { openProjectGlobal('scribd'); } },
+      { group: 'Proyectos', title: 'Telegram Drive', hint: 'v1.777 · Rust', run: function () { openProjectGlobal('telegramdrive'); } },
+      { group: 'Proyectos', title: 'Dino Online 1v1', hint: 'En vivo · WebRTC', run: function () { openProjectGlobal('dino'); } },
+      { group: 'Proyectos', title: 'WhatsApp Ghost & Clon IA', hint: 'Gemini 2.5', run: function () { openProjectGlobal('whatpiola'); } },
+      { group: 'Proyectos', title: 'El Tato Software', hint: 'En producción', run: function () { openProjectGlobal('despensa'); } },
+      { group: 'Proyectos', title: 'TalentIA — Entrevistador IA', hint: 'En vivo · Hackathon', run: function () { openProjectGlobal('talentia'); } },
+      { group: 'Proyectos', title: 'Mano Robótica & Visión', hint: 'Python · Arduino', run: function () { openProjectGlobal('mano'); } },
+      { group: 'Proyectos', title: 'Ruleta Rusa LAN', hint: 'Sockets TCP', run: function () { openProjectGlobal('ruleta'); } },
+      { group: 'Proyectos', title: 'Py Clash Bot (ES)', hint: 'Open Source', run: function () { openProjectGlobal('clashbot'); } },
+      { group: 'Proyectos', title: 'Jueguitos Piola', hint: 'En vivo', run: function () { openProjectGlobal('jueguitos'); } },
+      { group: 'Acciones', title: 'Copiar email (hugod.ies9012@gmail.com)', hint: 'Portapapeles', run: function () { copyEmailGlobal(); } },
+      { group: 'Acciones', title: 'Descargar CV (PDF)', hint: 'cv_hugo_olguin_v2.pdf', run: function () { window.open('cv_hugo_olguin_v2.pdf', '_blank', 'noopener'); } },
+      { group: 'Acciones', title: 'Abrir GitHub (@HugoAleOlguin)', hint: '250+ Stars ↗', run: function () { window.open('https://github.com/HugoAleOlguin', '_blank', 'noopener'); } },
+      { group: 'Acciones', title: 'Abrir LinkedIn', hint: 'in/hugoaleolguin ↗', run: function () { window.open('https://linkedin.com/in/hugoaleolguin', '_blank', 'noopener'); } },
+      { group: 'Navegación', title: 'Ir a Experiencia real', hint: '#experiencia', run: function () { location.hash = '#experiencia'; } },
+      { group: 'Navegación', title: 'Ir a Proyectos', hint: '#proyectos', run: function () { location.hash = '#proyectos'; } },
+      { group: 'Navegación', title: 'Ir a Contacto', hint: '#contacto', run: function () { location.hash = '#contacto'; } }
+    ];
+
+    var filtered = commands.slice();
+    var selectedIdx = 0;
+
+    function norm(s) {
+      return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function render() {
+      list.innerHTML = '';
+      if (!filtered.length) {
+        var empty = document.createElement('div');
+        empty.className = 'cmd__empty';
+        empty.textContent = 'Sin resultados para "' + input.value + '"';
+        list.appendChild(empty);
+        return;
+      }
+
+      var lastGroup = '';
+      filtered.forEach(function (cmd, idx) {
+        if (cmd.group !== lastGroup) {
+          lastGroup = cmd.group;
+          var g = document.createElement('div');
+          g.className = 'cmd__group';
+          g.textContent = cmd.group;
+          list.appendChild(g);
+        }
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cmd__item' + (idx === selectedIdx ? ' is-selected' : '');
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', idx === selectedIdx ? 'true' : 'false');
+
+        var t = document.createElement('span');
+        t.className = 'cmd__item-title';
+        t.textContent = cmd.title;
+
+        var h = document.createElement('span');
+        h.className = 'cmd__item-hint';
+        h.textContent = cmd.hint;
+
+        btn.appendChild(t);
+        btn.appendChild(h);
+
+        btn.addEventListener('mouseenter', function () {
+          selectedIdx = idx;
+          updateSelection();
+        });
+
+        btn.addEventListener('click', function () {
+          dialog.close();
+          cmd.run();
+        });
+
+        list.appendChild(btn);
+      });
+    }
+
+    function updateSelection() {
+      var items = list.querySelectorAll('.cmd__item');
+      items.forEach(function (el, i) {
+        var active = i === selectedIdx;
+        el.classList.toggle('is-selected', active);
+        el.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) el.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    function openPalette() {
+      input.value = '';
+      filtered = commands.slice();
+      selectedIdx = 0;
+      render();
+      if (!dialog.open) {
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else dialog.setAttribute('open', '');
+      }
+      input.focus();
+    }
+
+    if (triggerBtn) triggerBtn.addEventListener('click', openPalette);
+
+    input.addEventListener('input', function () {
+      var q = norm(input.value.trim());
+      filtered = q ? commands.filter(function (c) {
+        return norm(c.title + ' ' + c.hint + ' ' + c.group).indexOf(q) !== -1;
+      }) : commands.slice();
+      selectedIdx = 0;
+      render();
+    });
+
+    input.addEventListener('keydown', function (e) {
+      if (!filtered.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % filtered.length;
+        updateSelection();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + filtered.length) % filtered.length;
+        updateSelection();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        var cmd = filtered[selectedIdx];
+        if (cmd) {
+          dialog.close();
+          cmd.run();
+        }
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (dialog.open) dialog.close();
+        else openPalette();
+      }
+    });
+
+    dialog.addEventListener('close', function () { dialog.returnValue = ''; });
+    attachClosedByFallback(dialog);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initReveal();
     initActiveNav();
@@ -472,5 +682,6 @@
     initModal();
     initEmailCopy();
     initSpotlight();
+    initCommandPalette();
   });
 })();

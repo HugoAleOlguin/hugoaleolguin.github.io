@@ -201,6 +201,30 @@ ul { list-style: none; }
   color: var(--text);
 }
 
+.site-nav__cmd {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 9px;
+  margin-left: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+  flex-shrink: 0;
+}
+
+.site-nav__cmd:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
 .site-nav__cv {
   display: inline-flex;
   align-items: center;
@@ -1082,6 +1106,39 @@ dialog.project-modal::backdrop {
   font-variant-numeric: tabular-nums;
 }
 
+.modal__bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.modal__share {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.modal__share:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.modal__share.is-copied {
+  color: var(--emerald);
+  border-color: rgba(74, 222, 128, 0.35);
+}
+
 .modal__close {
   display: inline-flex;
   align-items: center;
@@ -1222,6 +1279,146 @@ dialog.project-modal::backdrop {
 .modal__private:hover { color: var(--text); }
 
 /* ==========================================================================
+   Command Palette Nativa <dialog> (⌘K / Ctrl+K)
+   ========================================================================== */
+dialog.cmd-modal {
+  margin: min(14vh, 96px) auto auto;
+  width: min(560px, calc(100% - 24px));
+  max-height: 74dvh;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+dialog.cmd-modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.cmd-modal:modal { overscroll-behavior: contain; }
+
+dialog.cmd-modal::backdrop {
+  background: rgba(10, 10, 9, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.cmd__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cmd__search-icon { color: var(--text-dim); }
+
+.cmd__input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  outline: none;
+}
+
+.cmd__input::placeholder { color: var(--text-dim); }
+
+.cmd__esc {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  padding: 4px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-inset);
+}
+
+.cmd__esc:hover { color: var(--text); border-color: var(--border-strong); }
+
+.cmd__list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cmd__group {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  padding: 8px 10px 4px;
+}
+
+.cmd__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  text-align: left;
+  transition: background-color 0.12s ease;
+}
+
+.cmd__item:hover,
+.cmd__item.is-selected {
+  background: var(--surface-hover);
+}
+
+.cmd__item.is-selected .cmd__item-title {
+  color: var(--accent);
+}
+
+.cmd__item-title {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.cmd__item-hint {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+
+.cmd__empty {
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--text-dim);
+}
+
+.cmd__footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-inset);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-dim);
+}
+
+/* ==========================================================================
    Scroll Reveal (Single clean system)
    ========================================================================== */
 .reveal {
@@ -1248,6 +1445,7 @@ dialog.project-modal::backdrop {
 
   .site-nav { gap: 6px; }
   .site-nav__link { padding: 0 12px; font-size: 0.88rem; }
+  .site-nav__cmd { display: inline-flex; }
 
   .hero__actions .btn { flex: 0 0 auto; }
 
