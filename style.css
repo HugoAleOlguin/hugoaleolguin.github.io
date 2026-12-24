@@ -202,14 +202,15 @@ ul { list-style: none; }
 }
 
 .site-nav__cmd {
-  display: none;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 32px;
   min-height: 32px;
-  padding: 0 9px;
+  padding: 0 7px;
   margin-left: 2px;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 600;
   color: var(--text-muted);
   background: var(--surface-inset);
@@ -217,6 +218,10 @@ ul { list-style: none; }
   border-radius: var(--radius-sm);
   transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
   flex-shrink: 0;
+}
+
+.site-nav__cmd-k {
+  display: none;
 }
 
 .site-nav__cmd:hover {
@@ -857,6 +862,57 @@ ul { list-style: none; }
   margin-bottom: auto;
 }
 
+.project-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-live-link {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #86efac;
+  background: rgba(74, 222, 128, 0.1);
+  border: 1px solid rgba(74, 222, 128, 0.28);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.card-live-link:hover {
+  background: rgba(74, 222, 128, 0.18);
+  border-color: rgba(74, 222, 128, 0.5);
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--emerald);
+}
+
+.live-pill {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: #86efac;
+  background: rgba(74, 222, 128, 0.1);
+  border: 1px solid rgba(74, 222, 128, 0.24);
+  border-radius: var(--radius-full);
+}
+
 /* Experimentos / Otros proyectos */
 .other-projects { margin-top: 32px; }
 
@@ -1059,6 +1115,7 @@ ul { list-style: none; }
 
 /* ==========================================================================
    Modal Nativo <dialog> (Mobile-First Sheet -> Desktop Centered)
+   Animación top-layer con @starting-style + transition-behavior: allow-discrete
    ========================================================================== */
 dialog.project-modal {
   margin: auto auto 0;
@@ -1072,6 +1129,17 @@ dialog.project-modal {
   background: var(--surface);
   color: var(--text);
   overflow: hidden;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.project-modal {
+    transform: translateY(28px);
+  }
 }
 
 dialog.project-modal[open] {
@@ -1079,14 +1147,67 @@ dialog.project-modal[open] {
   flex-direction: column;
 }
 
+:is(dialog.project-modal[open]):where(:not([data-closing])) {
+  opacity: 1;
+}
+
+@starting-style {
+  :is(dialog.project-modal[open]):where(:not([data-closing])) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(dialog.project-modal[open]):where(:not([data-closing])) {
+    transform: translateY(0);
+  }
+
+  @starting-style {
+    :is(dialog.project-modal[open]):where(:not([data-closing])) {
+      transform: translateY(28px);
+    }
+  }
+}
+
 dialog.project-modal:modal { overscroll-behavior: contain; }
 
-dialog.project-modal::backdrop {
-  background: rgba(10, 10, 9, 0.78);
+dialog.project-modal::backdrop,
+dialog.cmd-modal::backdrop,
+dialog.lightbox-modal::backdrop {
+  background-color: rgba(10, 10, 9, 0);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   overflow: hidden;
   overscroll-behavior: contain;
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+:is(dialog.project-modal[open], dialog.cmd-modal[open], dialog.lightbox-modal[open]):where(:not([data-closing]))::backdrop {
+  background-color: rgba(10, 10, 9, 0.78);
+}
+
+@starting-style {
+  :is(dialog.project-modal[open], dialog.cmd-modal[open], dialog.lightbox-modal[open]):where(:not([data-closing]))::backdrop {
+    background-color: rgba(10, 10, 9, 0);
+  }
+}
+
+.modal__handle {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 2px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.modal__handle span {
+  width: 38px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 250, 240, 0.22);
 }
 
 .modal__bar {
@@ -1179,7 +1300,26 @@ dialog.project-modal::backdrop {
   object-fit: cover;
   transition: opacity 0.15s ease;
   user-select: none;
+  cursor: zoom-in;
 }
+
+.modal__zoom-btn {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: rgba(17, 17, 16, 0.78);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease;
+}
+
+.modal__zoom-btn:hover { background: rgba(33, 33, 30, 0.96); }
 
 .modal__nav {
   position: absolute;
@@ -1292,6 +1432,15 @@ dialog.cmd-modal {
   color: var(--text);
   overflow: hidden;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.2s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.cmd-modal { transform: scale(0.96) translateY(-6px); }
 }
 
 dialog.cmd-modal[open] {
@@ -1299,15 +1448,20 @@ dialog.cmd-modal[open] {
   flex-direction: column;
 }
 
-dialog.cmd-modal:modal { overscroll-behavior: contain; }
+:is(dialog.cmd-modal[open]):where(:not([data-closing])) { opacity: 1; }
 
-dialog.cmd-modal::backdrop {
-  background: rgba(10, 10, 9, 0.72);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  overflow: hidden;
-  overscroll-behavior: contain;
+@starting-style {
+  :is(dialog.cmd-modal[open]):where(:not([data-closing])) { opacity: 0; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(dialog.cmd-modal[open]):where(:not([data-closing])) { transform: scale(1) translateY(0); }
+  @starting-style {
+    :is(dialog.cmd-modal[open]):where(:not([data-closing])) { transform: scale(0.96) translateY(-6px); }
+  }
+}
+
+dialog.cmd-modal:modal { overscroll-behavior: contain; }
 
 .cmd__header {
   display: flex;
@@ -1419,6 +1573,102 @@ dialog.cmd-modal::backdrop {
 }
 
 /* ==========================================================================
+   Lightbox Nativo <dialog> & Global Toast
+   ========================================================================== */
+dialog.lightbox-modal {
+  margin: auto;
+  padding: 12px;
+  max-width: min(1120px, calc(100% - 24px));
+  max-height: 92dvh;
+  border: none;
+  background: transparent;
+  overflow: visible;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.2s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.lightbox-modal { transform: scale(0.96); }
+}
+
+dialog.lightbox-modal[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:is(dialog.lightbox-modal[open]):where(:not([data-closing])) { opacity: 1; }
+
+@starting-style {
+  :is(dialog.lightbox-modal[open]):where(:not([data-closing])) { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(dialog.lightbox-modal[open]):where(:not([data-closing])) { transform: scale(1); }
+  @starting-style {
+    :is(dialog.lightbox-modal[open]):where(:not([data-closing])) { transform: scale(0.96); }
+  }
+}
+
+dialog.lightbox-modal:modal { overscroll-behavior: contain; }
+
+.lightbox__img {
+  max-width: 100%;
+  max-height: 86dvh;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+  cursor: zoom-out;
+}
+
+.lightbox__close {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top, 16px));
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(24, 24, 22, 0.9);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox__close:hover { background: var(--surface-hover); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 14px);
+  z-index: 90;
+  padding: 10px 16px;
+  border-radius: var(--radius-full);
+  background: var(--surface-hover);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ==========================================================================
    Scroll Reveal (Single clean system)
    ========================================================================== */
 .reveal {
@@ -1434,7 +1684,10 @@ dialog.cmd-modal::backdrop {
   html { scroll-behavior: auto; }
   .status-pill__dot { animation: none !important; }
   .reveal { opacity: 1; transform: none; transition: none; }
-  * { transition-duration: 0.01ms !important; }
+  dialog.project-modal,
+  dialog.cmd-modal,
+  dialog.lightbox-modal,
+  dialog::backdrop { transition-duration: 0.1s; }
 }
 
 /* ==========================================================================
@@ -1445,7 +1698,8 @@ dialog.cmd-modal::backdrop {
 
   .site-nav { gap: 6px; }
   .site-nav__link { padding: 0 12px; font-size: 0.88rem; }
-  .site-nav__cmd { display: inline-flex; }
+  .site-nav__cmd { padding: 0 9px; font-size: 0.72rem; }
+  .site-nav__cmd-k { display: inline; }
 
   .hero__actions .btn { flex: 0 0 auto; }
 
@@ -1493,12 +1747,22 @@ dialog.cmd-modal::backdrop {
 
   .contact-row--email { grid-column: 1 / -1; }
 
+  .modal__handle { display: none; }
+
   dialog.project-modal {
     margin: auto;
     width: min(820px, calc(100% - 32px));
     max-height: 88dvh;
     border-bottom: 1px solid var(--border-strong);
     border-radius: var(--radius-lg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.project-modal { transform: scale(0.96); }
+    :is(dialog.project-modal[open]):where(:not([data-closing])) { transform: scale(1); }
+    @starting-style {
+      :is(dialog.project-modal[open]):where(:not([data-closing])) { transform: scale(0.96); }
+    }
   }
 
   .modal__body { padding: 24px 26px 28px; }
@@ -1550,6 +1814,21 @@ dialog.cmd-modal::backdrop {
     max-height: 100% !important;
     outline: none;
   }
+
+  .rubik-hint {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+    white-space: nowrap;
+  }
+
+  .rubik-hint.is-hidden { opacity: 0; }
 
   .contact-links {
     grid-template-columns: 1fr 1fr 1.45fr;

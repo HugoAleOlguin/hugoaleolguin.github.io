@@ -199,8 +199,57 @@
     }
   };
 
-  /* Helper: fallback de light-dismiss para navegadores sin closedby="any" */
-  function attachClosedByFallback(dialog) {
+  /* Helper: detectar soporte de exit top-layer (overlay + discrete display) */
+  var supportsDisplayTransition;
+  function canTransitionDisplay() {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS || !CSS.supports || !CSS.supports('transition-behavior', 'allow-discrete') || !document.body) {
+      return false;
+    }
+    var probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return supportsDisplayTransition;
+  }
+
+  function supportsTopLayerExit() {
+    return !!(window.CSS && CSS.supports && CSS.supports('overlay', 'auto') && canTransitionDisplay());
+  }
+
+  function closeTopLayer(dialog) {
+    if (!dialog || !dialog.open) return;
+    if (!supportsTopLayerExit()) {
+      dialog.setAttribute('data-closing', '');
+      var anims = typeof dialog.getAnimations === 'function' ? dialog.getAnimations({ subtree: true }) : [];
+      if (anims.length > 0) {
+        Promise.race([
+          Promise.allSettled(anims.map(function (a) { return a.finished; })),
+          new Promise(function (r) { setTimeout(r, 350); })
+        ]).then(function () {
+          if (!dialog.hasAttribute('data-closing')) return;
+          dialog.removeAttribute('data-closing');
+          dialog.close();
+        });
+        return;
+      }
+      dialog.removeAttribute('data-closing');
+    }
+    dialog.close();
+  }
+
+  /* Helper: fallback de light-dismiss y cancel animado */
+  function wireDialogDismiss(dialog) {
+    dialog.addEventListener('cancel', function (e) {
+      if (!supportsTopLayerExit()) {
+        e.preventDefault();
+        closeTopLayer(dialog);
+      }
+    });
+
     if ('closedBy' in HTMLDialogElement.prototype) return;
     var pressedOutside = false;
     var isOutside = function (e) {
@@ -209,12 +258,26 @@
     };
     dialog.addEventListener('pointerdown', function (e) { pressedOutside = isOutside(e); });
     dialog.addEventListener('pointerup', function (e) {
-      if (pressedOutside && isOutside(e)) dialog.close();
+      if (pressedOutside && isOutside(e)) closeTopLayer(dialog);
     });
+  }
+
+  /* Toast global de feedback */
+  var toastTimer = null;
+  function showToast(message) {
+    var toast = document.getElementById('app-toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toast.classList.remove('is-visible');
+    }, 2300);
   }
 
   var openProjectGlobal = function () {};
   var copyEmailGlobal = function () {};
+  var openLightboxGlobal = function () {};
 
   /* ─── 1. Scroll Reveal ─── */
   function initReveal() {
@@ -291,6 +354,11 @@
 
     var imgEl = document.getElementById('modal-img');
     var viewportEl = document.getElementById('modal-viewport');
+    var zoomBtn = document.getElementById('modal-zoom-btn');
+    var closeBtn = document.getElementById('modal-close-btn');
+    var handleEl = document.getElementById('modal-handle');
+    var barEl = document.getElementById('modal-bar');
+    var scrollEl = document.getElementById('modal-scroll');
     var counterEl = document.getElementById('modal-counter');
     var shareBtn = document.getElementById('modal-share');
     var shareText = document.getElementById('modal-share-text');
@@ -424,6 +492,7 @@
           navigator.clipboard.writeText(shareUrl).then(function () {
             shareText.textContent = '¡Copiado!';
             shareBtn.classList.add('is-copied');
+            showToast('✓ Enlace copiado al portapapeles');
             clearTimeout(shareTimer);
             shareTimer = setTimeout(function () {
               shareText.textContent = 'Copiar enlace';
@@ -434,9 +503,49 @@
       });
     }
 
+    if (closeBtn) closeBtn.addEventListener('click', function () { closeTopLayer(dialog); });
     prevBtn.addEventListener('click', function () { renderSlide(slideIndex - 1); });
     nextBtn.addEventListener('click', function () { renderSlide(slideIndex + 1); });
-    privateEl.addEventListener('click', function () { dialog.close(); });
+    privateEl.addEventListener('click', function () { closeTopLayer(dialog); });
+
+    // Zoom / Lightbox al tocar la imagen o el botón de ampliar
+    imgEl.addEventListener('click', function () {
+      if (imgEl.src) openLightboxGlobal(imgEl.src, imgEl.alt);
+    });
+    if (zoomBtn) {
+      zoomBtn.addEventListener('click', function () {
+        if (imgEl.src) openLightboxGlobal(imgEl.src, imgEl.alt);
+      });
+    }
+
+    // Swipe-down para cerrar el bottom-sheet en mobile
+    var pullStartY = 0;
+    var pulling = false;
+    function onPullStart(e) {
+      if (window.innerWidth >= 768 || e.touches.length !== 1) return;
+      pullStartY = e.touches[0].clientY;
+      pulling = true;
+    }
+    function onPullEnd(e) {
+      if (!pulling || !e.changedTouches.length) return;
+      pulling = false;
+      var dy = e.changedTouches[0].clientY - pullStartY;
+      if (dy > 75) closeTopLayer(dialog);
+    }
+    if (handleEl) {
+      handleEl.addEventListener('touchstart', onPullStart, { passive: true });
+      handleEl.addEventListener('touchend', onPullEnd, { passive: true });
+    }
+    if (barEl) {
+      barEl.addEventListener('touchstart', onPullStart, { passive: true });
+      barEl.addEventListener('touchend', onPullEnd, { passive: true });
+    }
+    if (scrollEl) {
+      scrollEl.addEventListener('touchstart', function (e) {
+        if (scrollEl.scrollTop <= 0) onPullStart(e);
+      }, { passive: true });
+      scrollEl.addEventListener('touchend', onPullEnd, { passive: true });
+    }
 
     dialog.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft') renderSlide(slideIndex - 1);
@@ -464,7 +573,7 @@
       currentId = '';
     });
 
-    attachClosedByFallback(dialog);
+    wireDialogDismiss(dialog);
 
     // Abrir directo si la URL trae un hash de proyecto (#dino, #scribd, etc.)
     function checkHash() {
@@ -493,6 +602,7 @@
         navigator.clipboard.writeText(email).then(function () {
           status.textContent = '¡Copiado!';
           status.classList.add('is-copied');
+          showToast('✓ Email copiado: ' + email);
           clearTimeout(timeoutId);
           timeoutId = setTimeout(function () {
             status.textContent = 'Copiar';
@@ -530,6 +640,7 @@
     var input = document.getElementById('cmd-input');
     var list = document.getElementById('cmd-list');
     var triggerBtn = document.getElementById('btn-open-cmd');
+    var closeBtn = document.getElementById('cmd-close-btn');
     if (!dialog || !input || !list) return;
 
     var commands = [
@@ -602,7 +713,7 @@
         });
 
         btn.addEventListener('click', function () {
-          dialog.close();
+          closeTopLayer(dialog);
           cmd.run();
         });
 
@@ -633,6 +744,7 @@
     }
 
     if (triggerBtn) triggerBtn.addEventListener('click', openPalette);
+    if (closeBtn) closeBtn.addEventListener('click', function () { closeTopLayer(dialog); });
 
     input.addEventListener('input', function () {
       var q = norm(input.value.trim());
@@ -657,7 +769,7 @@
         e.preventDefault();
         var cmd = filtered[selectedIdx];
         if (cmd) {
-          dialog.close();
+          closeTopLayer(dialog);
           cmd.run();
         }
       }
@@ -666,13 +778,44 @@
     document.addEventListener('keydown', function (e) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        if (dialog.open) dialog.close();
+        if (dialog.open) closeTopLayer(dialog);
         else openPalette();
       }
     });
 
     dialog.addEventListener('close', function () { dialog.returnValue = ''; });
-    attachClosedByFallback(dialog);
+    wireDialogDismiss(dialog);
+  }
+
+  /* ─── 8. Lightbox de capturas & Hint del Cubo Rubik ─── */
+  function initLightboxAndRubikHint() {
+    var lb = document.getElementById('lightbox-modal');
+    var lbImg = document.getElementById('lightbox-img');
+    var lbClose = document.getElementById('lightbox-close');
+
+    if (lb && lbImg) {
+      openLightboxGlobal = function (src, alt) {
+        lbImg.src = src;
+        lbImg.alt = alt || '';
+        if (!lb.open) {
+          if (typeof lb.showModal === 'function') lb.showModal();
+          else lb.setAttribute('open', '');
+        }
+      };
+
+      lbImg.addEventListener('click', function () { closeTopLayer(lb); });
+      if (lbClose) lbClose.addEventListener('click', function () { closeTopLayer(lb); });
+      lb.addEventListener('close', function () { lb.returnValue = ''; });
+      wireDialogDismiss(lb);
+    }
+
+    var rubikBox = document.getElementById('rubik-canvas-container');
+    var rubikHint = document.getElementById('rubik-hint');
+    if (rubikBox && rubikHint) {
+      rubikBox.addEventListener('pointerdown', function () {
+        rubikHint.classList.add('is-hidden');
+      }, { once: true, passive: true });
+    }
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -683,5 +826,6 @@
     initEmailCopy();
     initSpotlight();
     initCommandPalette();
+    initLightboxAndRubikHint();
   });
 })();
