@@ -157,24 +157,94 @@
       liveLabel: '',
       githubUrl: 'https://github.com/HugoAleOlguin/Ruleta-Rusa-Lan'
     },
-    clashbot: {
-      title: 'Py Clash Bot (Español)',
-      badges: ['Open Source', 'Fork'],
-      desc: 'Fork en español de py-clash-bot con interfaz localizada, ajustes para emuladores Android y guía paso a paso.',
+    animecmd: {
+      title: 'Anime-CMD (v2.0)',
+      badges: ['Go + Python', '7.5 MB · 27 ms', 'Open Source'],
+      desc: 'Herramienta CLI/TUI nativa compilada en Go para buscar y reproducir anime en español directamente en MPV o VLC, sin depender de navegadores ni fzf.',
       features: [
-        'Traducción completa de la interfaz y alertas al español.',
-        'Ajustes de resolución para emuladores Android.',
-        'Documentación clara de instalación para la comunidad hispanohablante.'
+        'Motor nativo en Go (~7.5 MB) con arranque en ~27 ms y TUI integrada.',
+        'Scraping y resolución de fuentes en Python + suite de pruebas automatizadas.',
+        'Reproducción directa vía streaming en MPV o VLC desde la terminal.'
       ],
-      tags: ['Python', 'PyAutoGUI', 'Open Source'],
+      tags: ['Go', 'Python', 'TUI', 'CLI', 'MPV / VLC'],
       slides: [
-        'assets/screenshots/pyclash/pyclash (1).webp',
-        'assets/screenshots/pyclash/pyclash (2).webp',
-        'assets/screenshots/pyclash/pyclash (3).webp'
+        'assets/screenshots/animecmd/1.png',
+        'assets/screenshots/animecmd/2.png',
+        'assets/screenshots/animecmd/3.png',
+        'assets/screenshots/animecmd/4.png'
       ],
       liveUrl: '',
       liveLabel: '',
-      githubUrl: 'https://github.com/HugoAleOlguin/py-clash-bot-spanish'
+      githubUrl: 'https://github.com/HugoAleOlguin/Anime-CMD'
+    },
+    ukerec: {
+      title: 'UKEREC — Acordes de Ukelele en Tiempo Real',
+      badges: ['Python DSP', '<100 ms Latencia', 'Open Source'],
+      desc: 'Reconocedor de acordes de ukelele en tiempo real mediante Procesamiento Digital de Señales (DSP) e interpolación parabólica de picos espectrales.',
+      features: [
+        'Latencia ultra-baja (<100 ms) con Spectral Peak Picking en Python.',
+        'Salida dual en cifrado americano (C, Am, G7) y solfeo latino (Do Mayor, La menor).',
+        'Suite completa de pruebas unitarias y E2E con pytest.'
+      ],
+      tags: ['Python', 'Audio DSP', 'Spectral Analysis', 'pytest'],
+      slides: [
+        'assets/screenshots/ukerec/1.png'
+      ],
+      liveUrl: '',
+      liveLabel: '',
+      githubUrl: 'https://github.com/HugoAleOlguin/ukerec-ukelele-chords'
+    },
+    cancionero: {
+      title: 'Cancionero Digital',
+      badges: ['En vivo', 'Android + Web', 'Open Source'],
+      desc: 'Aplicación móvil nativa en Kotlin y versión web en Vercel para organizar, buscar y consultar repertorios musicales con lectura cómoda en escenario.',
+      features: [
+        'Versión web en vivo en Vercel y app nativa para Android en Kotlin.',
+        'Búsqueda y organización de repertorios sin conexión a internet.',
+        'Diseño limpio optimizado para lectura rápida en escenario.'
+      ],
+      tags: ['Kotlin', 'Android SDK', 'Web App', 'Vercel'],
+      slides: [
+        'assets/screenshots/cancionero/1.png',
+        'assets/screenshots/cancionero/2.png',
+        'assets/screenshots/cancionero/3.png'
+      ],
+      liveUrl: 'https://cancionero-cristiano.vercel.app/',
+      liveLabel: 'Abrir web',
+      githubUrl: 'https://github.com/HugoAleOlguin/Cancionero-Digital'
+    },
+    androidsuite: {
+      title: 'Suite Android Lite (14+ Apps)',
+      badges: ['Android Go / Lite', 'Código privado', 'Launcher próximamente'],
+      desc: 'Ecosistema de aplicaciones Android nativas ultralivianas en Kotlin optimizadas para mínimo consumo de RAM y APK: Launcher Prime, Teclado Lite, Control LED W60, PDF/QR, Grabadora, Notas y más.',
+      features: [
+        'Launcher Prime y Teclado Lite diseñados para fluidez extrema en hardware limitado (descarga del Launcher próximamente).',
+        'Control LED W60: comunicación directa por red local con carteles LED Wi-Fi Huidu.',
+        '14 utilidades nativas (archivos, galería, clima, grabadora, notas, música, PDF/QR) compiladas sin bloat.'
+      ],
+      tags: ['Kotlin', 'Android SDK', 'Jetpack', 'Low RAM', 'Huidu W60'],
+      slides: [],
+      liveUrl: '',
+      liveLabel: '',
+      githubUrl: ''
+    },
+    sistemaimpresion: {
+      title: 'Kiosco de Impresión Remota',
+      badges: ['En producción', 'Código privado'],
+      desc: 'Sistema mobile-first y app Android para enviar documentos desde el celular e imprimirlos en mostrador local o remoto mediante túnel seguro autenticado.',
+      features: [
+        'Subida directa de PDFs y fotos desde WhatsApp o Galería vía HTTP streaming.',
+        'Selector de páginas, vista previa, cálculo de costos y cola de impresión automática.',
+        'Middleware de seguridad por token para tráfico remoto y acceso instantáneo en LAN.'
+      ],
+      tags: ['Node.js', 'Android', 'Express', 'Cloudflare Tunnel', 'Mobile-First'],
+      slides: [
+        'assets/screenshots/sistemaimpresion/1.png',
+        'assets/screenshots/sistemaimpresion/2.png'
+      ],
+      liveUrl: '',
+      liveLabel: '',
+      githubUrl: ''
     },
     jueguitos: {
       title: 'Jueguitos Piola',
@@ -419,6 +489,17 @@
       slides = data.slides || [];
       slideIndex = 0;
 
+      var galleryEl = viewportEl ? viewportEl.closest('.modal__gallery') : null;
+      if (galleryEl) {
+        galleryEl.style.display = slides.length ? '' : 'none';
+      }
+      if (!slides.length && counterEl) {
+        counterEl.textContent = 'Proyecto';
+      }
+      if (dotsEl && !slides.length) {
+        dotsEl.innerHTML = '';
+      }
+
       slides.forEach(function (src) {
         var pre = new Image();
         pre.src = src;
@@ -479,8 +560,17 @@
     openProjectGlobal = openProject;
 
     document.querySelectorAll('[data-open-project]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
         openProject(btn.getAttribute('data-open-project'));
+      });
+    });
+
+    document.querySelectorAll('.project-card').forEach(function (card) {
+      card.addEventListener('click', function (e) {
+        if (e.target.closest('a')) return;
+        var trigger = card.querySelector('[data-open-project]');
+        if (trigger) openProject(trigger.getAttribute('data-open-project'));
       });
     });
 
@@ -649,10 +739,14 @@
       { group: 'Proyectos', title: 'Dino Online 1v1', hint: 'En vivo · WebRTC', run: function () { openProjectGlobal('dino'); } },
       { group: 'Proyectos', title: 'WhatsApp Ghost & Clon IA', hint: 'Gemini 2.5', run: function () { openProjectGlobal('whatpiola'); } },
       { group: 'Proyectos', title: 'El Tato Software', hint: 'En producción', run: function () { openProjectGlobal('despensa'); } },
+      { group: 'Proyectos', title: 'Anime-CMD (v2.0)', hint: 'Go · Python · TUI', run: function () { openProjectGlobal('animecmd'); } },
+      { group: 'Proyectos', title: 'UKEREC — Acordes en Tiempo Real', hint: 'Python DSP · <100ms', run: function () { openProjectGlobal('ukerec'); } },
+      { group: 'Proyectos', title: 'Cancionero Digital', hint: 'En vivo · Kotlin + Web', run: function () { openProjectGlobal('cancionero'); } },
+      { group: 'Proyectos', title: 'Suite Android Lite (14 Apps)', hint: 'Privado · Launcher próximamente', run: function () { openProjectGlobal('androidsuite'); } },
+      { group: 'Proyectos', title: 'Kiosco de Impresión Remota', hint: 'Privado · En producción', run: function () { openProjectGlobal('sistemaimpresion'); } },
       { group: 'Proyectos', title: 'TalentIA — Entrevistador IA', hint: 'En vivo · Hackathon', run: function () { openProjectGlobal('talentia'); } },
       { group: 'Proyectos', title: 'Mano Robótica & Visión', hint: 'Python · Arduino', run: function () { openProjectGlobal('mano'); } },
       { group: 'Proyectos', title: 'Ruleta Rusa LAN', hint: 'Sockets TCP', run: function () { openProjectGlobal('ruleta'); } },
-      { group: 'Proyectos', title: 'Py Clash Bot (ES)', hint: 'Open Source', run: function () { openProjectGlobal('clashbot'); } },
       { group: 'Proyectos', title: 'Jueguitos Piola', hint: 'En vivo', run: function () { openProjectGlobal('jueguitos'); } },
       { group: 'Acciones', title: 'Copiar email (hugod.ies9012@gmail.com)', hint: 'Portapapeles', run: function () { copyEmailGlobal(); } },
       { group: 'Acciones', title: 'Descargar CV (PDF)', hint: 'cv_hugo_olguin_v2.pdf', run: function () { window.open('cv_hugo_olguin_v2.pdf', '_blank', 'noopener'); } },

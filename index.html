@@ -224,8 +224,10 @@
         <!-- Stack Curado -->
         <div class="stack-list" aria-label="Tecnologías principales">
           <span class="chip"><img src="assets/icons/react.svg" alt="" width="16" height="16" loading="lazy" />React 19</span>
-          <span class="chip"><img src="assets/icons/javascript.svg" alt="" width="16" height="16" loading="lazy" />JavaScript</span>
+          <span class="chip"><img src="assets/icons/javascript.svg" alt="" width="16" height="16" loading="lazy" />JS / TypeScript</span>
           <span class="chip"><img src="assets/icons/python.svg" alt="" width="16" height="16" loading="lazy" />Python</span>
+          <span class="chip"><img src="assets/icons/api.svg" alt="" width="16" height="16" loading="lazy" />Go (CLI / TUI)</span>
+          <span class="chip"><img src="assets/icons/api.svg" alt="" width="16" height="16" loading="lazy" />Kotlin / Android</span>
           <span class="chip"><img src="assets/icons/nodejs.svg" alt="" width="16" height="16" loading="lazy" />Node.js / Express</span>
           <span class="chip"><img src="assets/icons/sqlite.svg" alt="" width="16" height="16" loading="lazy" />SQLite WAL</span>
           <span class="chip"><img src="assets/icons/mysql.svg" alt="" width="16" height="16" loading="lazy" />MySQL</span>
@@ -463,10 +465,79 @@
 
       </div>
 
-      <!-- Experimentos & Otros proyectos -->
+      <!-- Otros proyectos, privados & experimentos -->
       <div class="other-projects">
-        <h3 class="other-projects__heading">✦ Experimentos e ideas raras</h3>
+        <h3 class="other-projects__heading">✦ Más sistemas, proyectos privados &amp; experimentos</h3>
         <div class="compact-list">
+          <button type="button" class="compact-row" data-open-project="animecmd">
+            <span class="compact-row__icon tone-sky" aria-hidden="true">
+              <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 17 10 11 4 5" />
+                <line x1="12" y1="19" x2="20" y2="19" />
+              </svg>
+            </span>
+            <span class="compact-row__title">Anime-CMD (v2.0)</span>
+            <span class="compact-row__meta">Go · Python · TUI nativa (7.5 MB · 27 ms)</span>
+            <span class="compact-row__arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button type="button" class="compact-row" data-open-project="ukerec">
+            <span class="compact-row__icon tone-emerald" aria-hidden="true">
+              <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+            </span>
+            <span class="compact-row__title">UKEREC — Acordes en Tiempo Real</span>
+            <span class="compact-row__meta">Python DSP · Spectral Peak Picking (&lt;100 ms)</span>
+            <span class="compact-row__arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button type="button" class="compact-row" data-open-project="cancionero">
+            <span class="compact-row__icon tone-indigo" aria-hidden="true">
+              <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+                <line x1="12" y1="18" x2="12.01" y2="18" />
+              </svg>
+            </span>
+            <span class="compact-row__title">
+              Cancionero Digital <span class="live-pill">En vivo</span>
+            </span>
+            <span class="compact-row__meta">Kotlin (Android) + Web en Vercel</span>
+            <span class="compact-row__arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button type="button" class="compact-row" data-open-project="androidsuite">
+            <span class="compact-row__icon tone-emerald" aria-hidden="true">
+              <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+                <path d="M9 7h6M9 11h6M9 15h4" />
+              </svg>
+            </span>
+            <span class="compact-row__title">Suite Android Lite (14 Apps)</span>
+            <span class="compact-row__meta">Privado · Kotlin · Launcher Prime (próximamente), Teclado &amp; LED W60</span>
+            <span class="compact-row__arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button type="button" class="compact-row" data-open-project="sistemaimpresion">
+            <span class="compact-row__icon tone-violet" aria-hidden="true">
+              <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9" />
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                <rect x="6" y="14" width="12" height="8" />
+              </svg>
+            </span>
+            <span class="compact-row__title">Kiosco de Impresión Remota</span>
+            <span class="compact-row__meta">Privado · Node.js + Android + Túnel seguro</span>
+            <span class="compact-row__arrow" aria-hidden="true">→</span>
+          </button>
+
           <button type="button" class="compact-row" data-open-project="talentia">
             <span class="compact-row__icon tone-violet" aria-hidden="true">
               <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -505,19 +576,6 @@
             </span>
             <span class="compact-row__title">Ruleta Rusa LAN</span>
             <span class="compact-row__meta">Python · Sockets TCP multihilo</span>
-            <span class="compact-row__arrow" aria-hidden="true">→</span>
-          </button>
-
-          <button type="button" class="compact-row" data-open-project="clashbot">
-            <span class="compact-row__icon tone-amber" aria-hidden="true">
-              <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="4 17 10 11 4 5" />
-                <line x1="12" y1="19" x2="20" y2="19" />
-              </svg>
-            </span>
-            <span class="compact-row__title">Py Clash Bot (ES)</span>
-            <span class="compact-row__meta">Fork open source localizado al español</span>
             <span class="compact-row__arrow" aria-hidden="true">→</span>
           </button>
 
@@ -680,23 +738,23 @@
         <ul id="modal-features" class="modal__features"></ul>
 
         <div id="modal-tags" class="tag-row"></div>
-
-        <div class="modal__actions">
-          <a id="modal-live" href="#" target="_blank" rel="noopener noreferrer" class="btn btn--primary">
-            <span id="modal-live-text">Probar app</span>
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M7 17L17 7M17 7H7M17 7V17" />
-            </svg>
-          </a>
-          <a id="modal-github" href="#" target="_blank" rel="noopener noreferrer" class="btn btn--secondary">
-            <span>Ver código</span>
-          </a>
-          <a id="modal-private" href="#contacto" class="modal__private">
-            Código privado · Contactar para más info →
-          </a>
-        </div>
       </div>
+    </div>
+
+    <div class="modal__actions">
+      <a id="modal-live" href="#" target="_blank" rel="noopener noreferrer" class="btn btn--primary">
+        <span id="modal-live-text">Probar app</span>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 17L17 7M17 7H7M17 7V17" />
+        </svg>
+      </a>
+      <a id="modal-github" href="#" target="_blank" rel="noopener noreferrer" class="btn btn--secondary">
+        <span>Ver código</span>
+      </a>
+      <a id="modal-private" href="#contacto" class="modal__private">
+        Código privado · Contactar para más info →
+      </a>
     </div>
   </dialog>
 
